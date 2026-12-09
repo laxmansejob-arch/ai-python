@@ -1,0 +1,337 @@
+/*
+ * Global design tokens and base styles.
+ * Every colour pair below meets WCAG 2.2 AA contrast (4.5:1 for text, 3:1 for UI parts)
+ * in both the light and the dark theme. See README "Accessibility" for the checks.
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --border: #c9cfdb;
+  --border-strong: #6b7385; /* 3:1+ against surfaces, used for inputs */
+  --text: #161a22;
+  --text-muted: #4a5163;
+  --primary: #2f4bd1;
+  --primary-hover: #2239a8;
+  --on-primary: #ffffff;
+  --focus: #b3261e;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --success: #1d6b3a;
+  --success-bg: #e3f4e8;
+  --warning: #8a4b00;
+  --warning-bg: #fff1dc;
+  --info: #1f56a8;
+  --info-bg: #e5eefb;
+  --neutral: #4a5163;
+  --neutral-bg: #eceef2;
+  --chart-1: #2f4bd1;
+  --chart-2: #0f7d74;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
+  --radius: 10px;
+  --header-h: 64px;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1218;
+  --surface: #171b23;
+  --surface-2: #1f2430;
+  --border: #343b4b;
+  --border-strong: #8c95a8;
+  --text: #e9ecf2;
+  --text-muted: #b1b8c7;
+  --primary: #9db0ff;
+  --primary-hover: #c2ceff;
+  --on-primary: #0f1218;
+  --focus: #ffb4a8;
+  --danger: #ffb4a8;
+  --danger-bg: #3b1a17;
+  --success: #8fd9a8;
+  --success-bg: #15301f;
+  --warning: #ffc98a;
+  --warning-bg: #3a2810;
+  --info: #a8c8ff;
+  --info-bg: #16263f;
+  --neutral: #c4cad6;
+  --neutral-bg: #2a303c;
+  --chart-1: #9db0ff;
+  --chart-2: #5fd0c4;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* WCAG 2.4.11 Focus Not Obscured: keep focused items clear of the sticky header. */
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* WCAG 2.4.7 / 2.4.13: a thick, high-contrast focus ring on every focusable element. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Headings get focus after navigation (for screen readers) but need no ring. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Layout helpers ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  p {
+    color: var(--text-muted);
+    margin: 0;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+/* WCAG 2.5.8 Target Size: every button and link-button is at least 44px tall. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+
+  &:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: var(--on-primary);
+  }
+}
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ---------- Forms ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  label {
+    font-weight: 600;
+  }
+  .hint {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+}
+
+input,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  width: 100%;
+}
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+
+.error-text {
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.alert {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+  margin-bottom: 1rem;
+
+  &.alert-error {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+  &.alert-success {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+  p,
+  ul {
+    margin: 0.25rem 0 0;
+  }
+  a {
+    color: inherit;
+  }
+}
+
+/* ---------- Tables ---------- */
+.table-wrap {
+  position: relative; /* keeps visually-hidden text inside the scroll area */
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+caption {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+th {
+  background: var(--surface-2);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+tbody th {
+  background: transparent;
+  font-size: 1rem;
+  white-space: normal;
+}
+tbody tr:last-child td,
+tbody tr:last-child th {
+  border-bottom: 0;
+}
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* WCAG 2.3.3: respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep focus and borders visible. */
+@media (forced-colors: active) {
+  .btn,
+  input,
+  select,
+  .card {
+    border: 1px solid CanvasText;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

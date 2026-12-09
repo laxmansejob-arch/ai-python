@@ -1,0 +1,15 @@
+@api = http://localhost:5080
+
+GET {{api}}/api/dashboard
+
+###
+GET {{api}}/api/orders?status=Pending&sort=-total&page=1&pageSize=5
+
+###
+GET {{api}}/api/customers?search=acme
+
+###
+POST {{api}}/api/customers
+Content-Type: application/json
+
+{ "name": "Contoso Ltd", "email": "hello@contoso.example.com", "region": "West", "segment": "Enterprise" }

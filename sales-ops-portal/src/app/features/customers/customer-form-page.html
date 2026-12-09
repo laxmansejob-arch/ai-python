@@ -1,0 +1,98 @@
+<a routerLink="/customers" class="back"><span aria-hidden="true">&larr;</span>&nbsp;Back to customers</a>
+
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit() ? 'Edit customer' : 'Add customer' }}</h1>
+    <p>All fields are required.</p>
+  </div>
+</div>
+
+@if (submitted() && (errors().length || serverError())) {
+  <div class="alert alert-error summary" #errorSummary tabindex="-1" role="alert" aria-labelledby="summary-title">
+    <h2 id="summary-title">There is a problem</h2>
+    @if (serverError() && !errors().length) {
+      <p>{{ serverError() }}</p>
+    }
+    @if (errors().length) {
+      <ul>
+        @for (e of errors(); track e.field) {
+          <li><a href="#{{ e.field }}" (click)="focusField($event, e.field)">{{ e.message }}</a></li>
+        }
+      </ul>
+    }
+  </div>
+}
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="field">
+    <label for="name">{{ labels.name }}</label>
+    <input
+      id="name"
+      type="text"
+      formControlName="name"
+      autocomplete="organization"
+      [attr.aria-invalid]="!!errorFor('name')"
+      [attr.aria-describedby]="errorFor('name') ? 'name-error' : null"
+    />
+    @if (errorFor('name'); as msg) {
+      <p id="name-error" class="error-text"><span class="visually-hidden">Error: </span>{{ msg }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="email">{{ labels.email }}</label>
+    <input
+      id="email"
+      type="email"
+      formControlName="email"
+      autocomplete="email"
+      spellcheck="false"
+      [attr.aria-invalid]="!!errorFor('email')"
+      [attr.aria-describedby]="'email-hint' + (errorFor('email') ? ' email-error' : '')"
+    />
+    <span id="email-hint" class="hint">Used for order confirmations.</span>
+    @if (errorFor('email'); as msg) {
+      <p id="email-error" class="error-text"><span class="visually-hidden">Error: </span>{{ msg }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="region">{{ labels.region }}</label>
+    <select
+      id="region"
+      formControlName="region"
+      [attr.aria-invalid]="!!errorFor('region')"
+      [attr.aria-describedby]="errorFor('region') ? 'region-error' : null"
+    >
+      <option value="">Choose a region</option>
+      @for (r of regions; track r) {
+        <option [value]="r">{{ r }}</option>
+      }
+    </select>
+    @if (errorFor('region'); as msg) {
+      <p id="region-error" class="error-text"><span class="visually-hidden">Error: </span>{{ msg }}</p>
+    }
+  </div>
+
+  <fieldset [attr.aria-describedby]="errorFor('segment') ? 'segment-error' : null">
+    <legend>{{ labels.segment }}</legend>
+    @if (errorFor('segment'); as msg) {
+      <p id="segment-error" class="error-text"><span class="visually-hidden">Error: </span>{{ msg }}</p>
+    }
+    <div class="radios">
+      @for (s of segments; track s; let i = $index) {
+        <label class="radio" [for]="'segment-' + i">
+          <input type="radio" [id]="'segment-' + i" formControlName="segment" [value]="s" />
+          {{ s }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add customer' }}
+    </button>
+    <a routerLink="/customers" class="btn">Cancel</a>
+  </div>
+</form>

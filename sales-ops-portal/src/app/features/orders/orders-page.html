@@ -1,0 +1,101 @@
+<div class="page-header">
+  <div>
+    <h1>Orders</h1>
+    <p>Search, filter and sort every order. Select an order number to see its details.</p>
+  </div>
+</div>
+
+<form class="card filters" [formGroup]="filters" (ngSubmit)="applyFilters()" role="search" aria-label="Filter orders">
+  <div class="field search">
+    <label for="search">Search</label>
+    <input id="search" type="search" formControlName="search" aria-describedby="search-hint" />
+    <span id="search-hint" class="hint">Customer name or order number</span>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" formControlName="status">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="region">Region</label>
+    <select id="region" formControlName="region">
+      <option value="">All regions</option>
+      @for (r of regions; track r) {
+        <option [value]="r">{{ r }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="from">From date</label>
+    <input id="from" type="date" formControlName="from" />
+  </div>
+  <div class="field">
+    <label for="to">To date</label>
+    <input id="to" type="date" formControlName="to" />
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+    <button type="button" class="btn" (click)="resetFilters()">Reset</button>
+  </div>
+</form>
+
+<h2 id="results-heading" tabindex="-1" class="results-heading">{{ rangeText() || 'Results' }}</h2>
+
+<app-load-state [loading]="orders.isLoading()" [error]="orders.error()" what="orders" />
+
+@if (orders.value(); as result) {
+  @if (result.items.length) {
+    <div class="table-wrap" [attr.aria-busy]="orders.isLoading()">
+      <table>
+        <caption class="visually-hidden">Orders. Column headers with buttons can be sorted.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col" [attr.aria-sort]="ariaSort('date')">
+              <button type="button" class="sort" (click)="sortBy('date')">
+                Date <span class="arrow" aria-hidden="true">{{ ariaSort('date') === 'ascending' ? '▲' : ariaSort('date') === 'descending' ? '▼' : '↕' }}</span>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('customer')">
+              <button type="button" class="sort" (click)="sortBy('customer')">
+                Customer <span class="arrow" aria-hidden="true">{{ ariaSort('customer') === 'ascending' ? '▲' : ariaSort('customer') === 'descending' ? '▼' : '↕' }}</span>
+              </button>
+            </th>
+            <th scope="col">Region</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort('total')">
+              <button type="button" class="sort" (click)="sortBy('total')">
+                Total <span class="arrow" aria-hidden="true">{{ ariaSort('total') === 'ascending' ? '▲' : ariaSort('total') === 'descending' ? '▼' : '↕' }}</span>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of result.items; track o.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/orders', o.id]"><span class="visually-hidden">Order </span>#{{ o.id }}</a>
+              </td>
+              <td>{{ o.orderDate | date: 'mediumDate' }}</td>
+              <td>{{ o.customerName }}</td>
+              <td>{{ o.region }}</td>
+              <td><app-status-badge [status]="o.status" /></td>
+              <td class="num">{{ money(o.total) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      label="Orders pages"
+      [page]="result.page"
+      [totalPages]="result.totalPages"
+      (pageChange)="goToPage($event)"
+    />
+  }
+}
