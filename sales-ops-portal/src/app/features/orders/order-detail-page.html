@@ -1,0 +1,85 @@
+<a routerLink="/orders" class="back"><span aria-hidden="true">&larr;</span>&nbsp;Back to orders</a>
+
+<app-load-state [loading]="order.isLoading()" [error]="order.error()" what="this order" />
+
+@if (order.value(); as o) {
+  <div class="page-header">
+    <div>
+      <h1>Order #{{ o.id }}</h1>
+      <p>Placed {{ o.orderDate | date: 'fullDate' }}</p>
+    </div>
+    <app-status-badge [status]="o.status" />
+  </div>
+
+  <dl class="card summary">
+    <div><dt>Customer</dt><dd>{{ o.customerName }}</dd></div>
+    <div><dt>Email</dt><dd><a [href]="'mailto:' + o.customerEmail">{{ o.customerEmail }}</a></dd></div>
+    <div><dt>Region</dt><dd>{{ o.region }}</dd></div>
+    <div><dt>Order total</dt><dd>{{ money(o.total) }}</dd></div>
+  </dl>
+
+  <div class="layout">
+    <div class="table-wrap">
+      <table>
+        <caption><h2>Items</h2></caption>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col" class="num">Unit price</th>
+            <th scope="col" class="num">Line total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of o.items; track item.productId) {
+            <tr>
+              <th scope="row">{{ item.productName }}</th>
+              <td>{{ item.category }}</td>
+              <td class="num">{{ item.quantity }}</td>
+              <td class="num">{{ money(item.unitPrice) }}</td>
+              <td class="num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="4">Total</th>
+            <td class="num">{{ money(o.total) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <section class="card" aria-labelledby="status-heading">
+      <h2 id="status-heading">Update status</h2>
+
+      @if (message(); as m) {
+        <div class="alert" [class.alert-success]="m.kind === 'success'" [class.alert-error]="m.kind === 'error'"
+             [attr.role]="m.kind === 'error' ? 'alert' : null">
+          {{ m.text }}
+        </div>
+      }
+
+      @if (nextStatuses().length) {
+        <form class="status-form" (ngSubmit)="updateStatus()">
+          <div class="field">
+            <label for="new-status">New status</label>
+            <select id="new-status" name="status" [(ngModel)]="newStatus" required aria-describedby="status-hint">
+              <option value="" disabled>Choose a status</option>
+              @for (s of nextStatuses(); track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+            <span id="status-hint" class="hint">Only the next valid steps are listed.</span>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="!newStatus || saving()">
+            {{ saving() ? 'Saving…' : 'Update status' }}
+          </button>
+        </form>
+      } @else {
+        <p>This order is {{ o.status.toLowerCase() }}, so its status can no longer change.</p>
+      }
+    </section>
+  </div>
+}

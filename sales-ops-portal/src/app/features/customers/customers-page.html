@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <h1>Customers</h1>
+    <p>Find, add and edit customer accounts.</p>
+  </div>
+  <a routerLink="/customers/new" class="btn btn-primary"><span aria-hidden="true">+</span> Add customer</a>
+</div>
+
+<form class="card filters" [formGroup]="filters" (ngSubmit)="applyFilters()" role="search" aria-label="Filter customers">
+  <div class="field">
+    <label for="c-search">Search</label>
+    <input id="c-search" type="search" formControlName="search" aria-describedby="c-search-hint" />
+    <span id="c-search-hint" class="hint">Name or email</span>
+  </div>
+  <div class="field">
+    <label for="c-region">Region</label>
+    <select id="c-region" formControlName="region">
+      <option value="">All regions</option>
+      @for (r of regions; track r) {
+        <option [value]="r">{{ r }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="c-segment">Segment</label>
+    <select id="c-segment" formControlName="segment">
+      <option value="">All segments</option>
+      @for (s of segments; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
+    </select>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+    <button type="button" class="btn" (click)="resetFilters()">Reset</button>
+  </div>
+</form>
+
+@if (notice(); as n) {
+  <div class="alert" [class.alert-success]="n.kind === 'success'" [class.alert-error]="n.kind === 'error'" role="alert">
+    {{ n.text }}
+  </div>
+}
+
+<app-load-state [loading]="customers.isLoading()" [error]="customers.error()" what="customers" />
+
+@if (customers.value(); as result) {
+  <h2 id="customers-results" tabindex="-1" class="results-heading" role="status">
+    {{ result.totalCount }} {{ result.totalCount === 1 ? 'customer' : 'customers' }} found
+  </h2>
+
+  @if (result.items.length) {
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Customers</caption>
+        <thead>
+          <tr>
+            <th scope="col">Customer</th>
+            <th scope="col">Region</th>
+            <th scope="col">Segment</th>
+            <th scope="col" class="num">Orders</th>
+            <th scope="col" class="num">Lifetime value</th>
+            <th scope="col">Customer since</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of result.items; track c.id) {
+            <tr>
+              <th scope="row">
+                {{ c.name }}
+                <span class="email">{{ c.email }}</span>
+              </th>
+              <td>{{ c.region }}</td>
+              <td>{{ c.segment }}</td>
+              <td class="num">{{ c.orderCount }}</td>
+              <td class="num">{{ money(c.lifetimeValue) }}</td>
+              <td>{{ c.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                <div class="row-actions">
+                <a class="btn" [routerLink]="['/customers', c.id, 'edit']">Edit<span class="visually-hidden"> {{ c.name }}</span></a>
+                <button type="button" class="btn btn-danger" (click)="askDelete(c)">
+                  Delete<span class="visually-hidden"> {{ c.name }}</span>
+                </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination label="Customer pages" [page]="result.page" [totalPages]="result.totalPages" (pageChange)="goToPage($event)" />
+  }
+}
+
+<dialog #confirmDialog aria-labelledby="dialog-title" aria-describedby="dialog-desc" (close)="toDelete.set(null)">
+  <h2 id="dialog-title">Delete customer?</h2>
+  <p id="dialog-desc">
+    <strong>{{ toDelete()?.name }}</strong> will be removed. Customers who have orders cannot be deleted.
+  </p>
+  <div class="dialog-actions">
+    <button type="button" class="btn" (click)="confirmDialog.close()">Cancel</button>
+    <button type="button" class="btn btn-primary" (click)="confirmDelete()">Delete customer</button>
+  </div>
+</dialog>

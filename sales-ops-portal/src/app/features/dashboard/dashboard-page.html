@@ -1,0 +1,105 @@
+<div class="page-header">
+  <div>
+    <h1>Sales dashboard</h1>
+    <p>Revenue and order trends. Cancelled orders are left out of revenue.</p>
+  </div>
+  <div class="field period">
+    <label for="period">Period</label>
+    <select id="period" [value]="period().label" (change)="selectPeriod($any($event.target).value)">
+      @for (p of periods; track p.label) {
+        <option [value]="p.label">{{ p.label }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<app-load-state [loading]="dashboard.isLoading()" [error]="dashboard.error()" what="the dashboard" />
+
+@if (dashboard.value(); as d) {
+  <section aria-labelledby="kpi-heading">
+    <h2 id="kpi-heading" class="visually-hidden">Key figures for {{ period().label }}</h2>
+    <dl class="kpis">
+      <div class="card kpi">
+        <dt>Revenue</dt>
+        <dd>{{ money(d.totalRevenue) }}</dd>
+      </div>
+      <div class="card kpi">
+        <dt>Orders</dt>
+        <dd>{{ d.totalOrders.toLocaleString() }}</dd>
+      </div>
+      <div class="card kpi">
+        <dt>Average order value</dt>
+        <dd>{{ money(d.averageOrderValue) }}</dd>
+      </div>
+      <div class="card kpi">
+        <dt>Active customers</dt>
+        <dd>{{ d.activeCustomers }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="layout">
+    <section class="card wide">
+      <app-bar-chart
+        heading="Revenue by month"
+        [summary]="chartSummary()"
+        [data]="monthly()"
+        labelHeader="Month"
+        valueHeader="Revenue"
+        [format]="money"
+        [axisFormat]="compactMoney"
+      />
+    </section>
+
+    <section class="card" aria-labelledby="region-heading">
+      <h2 id="region-heading">Revenue by region</h2>
+      <ul class="meter-list">
+        @for (r of d.revenueByRegion; track r.region) {
+          <li>
+            <span class="meter-label">{{ r.region }}</span>
+            <span class="meter" aria-hidden="true"><span [style.width.%]="(r.revenue / maxRegion()) * 100"></span></span>
+            <span class="meter-value">{{ money(r.revenue) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="status-heading">
+      <h2 id="status-heading">Orders by status</h2>
+      <ul class="status-list">
+        @for (s of d.ordersByStatus; track s.status) {
+          <li>
+            <app-status-badge [status]="s.status" />
+            <a [routerLink]="['/orders']" [queryParams]="{ status: s.status }">{{ s.count }}<span class="visually-hidden"> {{ s.status }} orders</span></a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="wide">
+      <div class="table-wrap">
+        <table>
+          <caption><h2>Top 5 products by revenue</h2></caption>
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Category</th>
+              <th scope="col" class="num">Units sold</th>
+              <th scope="col" class="num">Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.topProducts; track p.product) {
+              <tr>
+                <th scope="row">{{ p.product }}</th>
+                <td>{{ p.category }}</td>
+                <td class="num">{{ p.units.toLocaleString() }}</td>
+                <td class="num">{{ money(p.revenue) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}

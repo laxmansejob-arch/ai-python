@@ -1,0 +1,66 @@
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.summary {
+  &:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  h2 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 36rem;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+
+  input {
+    width: 1.15rem;
+    min-height: auto;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--primary);
+  }
+  &:has(input:checked) {
+    border: 2px solid var(--primary);
+    font-weight: 600;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+}

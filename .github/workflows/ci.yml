@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: Web API (build and test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sales-ops-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test
+
+  portal:
+    name: Angular portal (build, unit and accessibility tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sales-ops-portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sales-ops-portal/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test -- --watch=false
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  reports:
+    name: SSRS report files are well-formed XML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y libxml2-utils
+      - run: for f in ssrs-reports/reports/*.rdl ssrs-reports/reports/*.rds ssrs-reports/reports/*.rptproj; do xmllint --noout "$f"; done

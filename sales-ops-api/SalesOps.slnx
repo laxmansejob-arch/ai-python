@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SalesOps.Api/SalesOps.Api.csproj" />
+    <Project Path="src/SalesOps.Core/SalesOps.Core.csproj" />
+    <Project Path="src/SalesOps.Infrastructure/SalesOps.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SalesOps.Api.Tests/SalesOps.Api.Tests.csproj" />
+  </Folder>
+</Solution>
